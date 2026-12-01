@@ -80,6 +80,8 @@ import FeederStationPicker from "./components/feeder/feederStationPicker";
 import DataAssistant from "./components/assistant/dataAssistant";
 import Documents from "./components/documents/documents";
 import DocumentStaff from "./components/documents/documentStaff";
+import ScanRules from "./components/scanning/scanRules";
+import LabelPrint from "./components/scanning/labelPrint";
 
 // The kiosk display page runs unattended on Raspberry Pi screens, where any
 // app chrome (navbar, login link) is unwanted, so it renders bare. The
@@ -87,10 +89,12 @@ import DocumentStaff from "./components/documents/documentStaff";
 // normal app pages and keep the navbar. The slot sticker sheet is bare so it
 // prints without the navbar, and the feeder operator station (/feeder-station/:lineId)
 // runs full-screen on the line PC; its line picker (/feeder-station) keeps the navbar.
+// The store label page (/label-print) is bare so only the label reaches the printer.
 const BARE_ROUTE_PREFIXES = [
   "/instruction-display",
   "/feeder-slot-labels",
   "/feeder-station/",
+  "/label-print",
 ];
 
 const AppChrome = ({ user, children }) => {
@@ -332,6 +336,8 @@ class App extends Component {
               />
 
               <Route path="/component-print" element={<ComponentPrint />} />
+              <Route path="/scan-rules" element={<ScanRules />} />
+              <Route path="/label-print" element={<LabelPrint />} />
 
               <Route path="/plan-hourly" element={<HourlyPlan />} />
 

@@ -563,6 +563,16 @@ const NavBar = ({ user }) => {
                     {t("printer.qr")}
                   </NavLink>
                 </li>
+                <li>
+                  <NavLink to="/label-print" className="dropdown-item">
+                    {t("printer.scanPrint")}
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/scan-rules" className="dropdown-item">
+                    {t("printer.scanRules")}
+                  </NavLink>
+                </li>
               </ul>
             </li>
 

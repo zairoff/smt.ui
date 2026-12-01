@@ -16,6 +16,7 @@ import enRepairAudit from "./locales/en/repairAudit.json";
 import enFeeder from "./locales/en/feeder.json";
 import enAssistant from "./locales/en/assistant.json";
 import enDocuments from "./locales/en/documents.json";
+import enScanning from "./locales/en/scanning.json";
 
 import ruCommon from "./locales/ru/common.json";
 import ruNavbar from "./locales/ru/navbar.json";
@@ -33,6 +34,7 @@ import ruRepairAudit from "./locales/ru/repairAudit.json";
 import ruFeeder from "./locales/ru/feeder.json";
 import ruAssistant from "./locales/ru/assistant.json";
 import ruDocuments from "./locales/ru/documents.json";
+import ruScanning from "./locales/ru/scanning.json";
 
 import uzCommon from "./locales/uz/common.json";
 import uzNavbar from "./locales/uz/navbar.json";
@@ -50,6 +52,7 @@ import uzRepairAudit from "./locales/uz/repairAudit.json";
 import uzFeeder from "./locales/uz/feeder.json";
 import uzAssistant from "./locales/uz/assistant.json";
 import uzDocuments from "./locales/uz/documents.json";
+import uzScanning from "./locales/uz/scanning.json";
 
 import { getStoredLanguage } from "./languageStorage";
 
@@ -73,6 +76,7 @@ const resources = {
     feeder: enFeeder,
     assistant: enAssistant,
     documents: enDocuments,
+    scanning: enScanning,
   },
   ru: {
     common: ruCommon,
@@ -91,6 +95,7 @@ const resources = {
     feeder: ruFeeder,
     assistant: ruAssistant,
     documents: ruDocuments,
+    scanning: ruScanning,
   },
   uz: {
     common: uzCommon,
@@ -109,6 +114,7 @@ const resources = {
     feeder: uzFeeder,
     assistant: uzAssistant,
     documents: uzDocuments,
+    scanning: uzScanning,
   },
 };
 
@@ -141,6 +147,7 @@ i18n.use(initReactI18next).init({
     "feeder",
     "assistant",
     "documents",
+    "scanning",
   ],
   defaultNS: "common",
   interpolation: { escapeValue: false },

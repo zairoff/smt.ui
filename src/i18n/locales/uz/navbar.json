@@ -96,7 +96,9 @@
     "report": "Hisobot"
   },
   "printer": {
-    "qr": "QR"
+    "qr": "QR",
+    "scanPrint": "Skan va chop etish (test)",
+    "scanRules": "Skanerlash qoidalari"
   },
   "auth": {
     "login": "Kirish",

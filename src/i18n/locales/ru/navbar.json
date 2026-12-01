@@ -96,7 +96,9 @@
     "report": "Отчёт"
   },
   "printer": {
-    "qr": "QR"
+    "qr": "QR",
+    "scanPrint": "Скан и печать (тест)",
+    "scanRules": "Правила сканирования"
   },
   "auth": {
     "login": "Войти",

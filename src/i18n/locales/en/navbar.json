@@ -96,7 +96,9 @@
     "report": "Report"
   },
   "printer": {
-    "qr": "QR"
+    "qr": "QR",
+    "scanPrint": "Scan & Print (test)",
+    "scanRules": "Scan rules"
   },
   "auth": {
     "login": "Login",
