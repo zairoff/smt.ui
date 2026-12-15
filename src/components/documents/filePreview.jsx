@@ -10,7 +10,8 @@ import ReactLoading from "react-loading";
 //  - "text":  shown as plain text in a dialog (code, Gerber/drill files, configs, logs...).
 //  - "sheet": Excel/CSV, parsed with SheetJS and shown as a table in a dialog.
 //  - "word":  .docx, rendered with docx-preview inside a sandboxed frame.
-// Anything else (PowerPoint, old .doc, CAD, archives) can only be downloaded.
+//  - "slides": .pptx, rendered by public/pptx-viewer.html in an opaque-origin sandboxed frame.
+// Anything else (old binary .ppt/.doc, CAD, archives) can only be downloaded.
 // Never add html/svg/xml-with-xslt to "tab": they would run script in the app's origin.
 const TAB_TYPES = {
   pdf: "application/pdf",
@@ -36,9 +37,16 @@ const TEXT_EXTENSIONS = new Set([
 
 const SHEET_EXTENSIONS = new Set(["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv"]);
 const WORD_EXTENSIONS = new Set(["docx", "docm", "dotx"]);
+const SLIDE_EXTENSIONS = new Set(["pptx", "pptm", "ppsx", "ppsm", "potx"]);
 
 // In-page previews parse the whole file in the browser; past this, download instead.
+// Spreadsheets and text are parsed into React state, so they stay small; Word and
+// PowerPoint files are mostly images/media and render fine when larger.
 export const MAX_INLINE_PREVIEW_BYTES = 25 * 1024 * 1024;
+const MAX_DOCUMENT_PREVIEW_BYTES = 150 * 1024 * 1024;
+
+// Where the PowerPoint viewer page lives (see public/pptx-viewer.html).
+const PPTX_VIEWER_URL = `${process.env.PUBLIC_URL || ""}/pptx-viewer.html`;
 const MAX_TEXT_CHARS = 2 * 1024 * 1024;
 const MAX_SHEET_ROWS = 2000;
 const MAX_SHEET_COLS = 100;
@@ -54,7 +62,14 @@ export function previewKind(name) {
   if (TEXT_EXTENSIONS.has(ext)) return "text";
   if (SHEET_EXTENSIONS.has(ext)) return "sheet";
   if (WORD_EXTENSIONS.has(ext)) return "word";
+  if (SLIDE_EXTENSIONS.has(ext)) return "slides";
   return null;
+}
+
+// Largest file the in-page preview accepts for this file name.
+export function maxPreviewBytes(name) {
+  const kind = previewKind(name);
+  return kind === "word" || kind === "slides" ? MAX_DOCUMENT_PREVIEW_BYTES : MAX_INLINE_PREVIEW_BYTES;
 }
 
 export function tabType(name) {
@@ -89,7 +104,12 @@ class FilePreview extends Component {
   frameRef = React.createRef();
 
   componentDidMount() {
+    window.addEventListener("message", this.handleSlidesMessage);
     this.load();
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("message", this.handleSlidesMessage);
   }
 
   async load() {
@@ -110,6 +130,10 @@ class FilePreview extends Component {
         // Rendered once the sandboxed frame has loaded (renderWord).
         this.buffer = buffer;
         this.setState({ loading: false });
+      } else if (kind === "slides") {
+        // Sent to the viewer frame once it says it is ready (handleSlidesMessage).
+        this.buffer = buffer;
+        this.setState({ loading: false, slidesRendering: true });
       }
     } catch (ex) {
       this.setState({ loading: false, error: true });
@@ -161,6 +185,24 @@ class FilePreview extends Component {
       });
     } catch (ex) {
       this.setState({ error: true });
+    }
+  };
+
+  // Messages from public/pptx-viewer.html. The frame has an opaque origin ("null"), so
+  // it is recognised by its window, not its origin.
+  handleSlidesMessage = (event) => {
+    const frame = this.frameRef.current;
+    if (!frame || event.source !== frame.contentWindow) return;
+    const type = event.data && event.data.type;
+    if (type === "pptx-ready" && this.buffer && !this.slidesSent) {
+      this.slidesSent = true;
+      // A copy, so the transfer doesn't detach a buffer we still hold.
+      const copy = this.buffer.slice(0);
+      frame.contentWindow.postMessage({ type: "pptx-render", buffer: copy }, "*", [copy]);
+    } else if (type === "pptx-done") {
+      this.setState({ slidesRendering: false });
+    } else if (type === "pptx-error") {
+      this.setState({ slidesRendering: false, error: true });
     }
   };
 
@@ -244,6 +286,22 @@ class FilePreview extends Component {
           onLoad={this.renderWord}
           style={{ width: "100%", height: "75vh", border: 0 }}
         />
+      );
+
+    // No allow-same-origin: the viewer runs in an opaque origin and can't reach the
+    // app's token or DOM even if a crafted file injects script into it.
+    if (kind === "slides")
+      return (
+        <>
+          {this.state.slidesRendering && <ReactLoading type="spin" color="blue" height={32} width={32} />}
+          <iframe
+            ref={this.frameRef}
+            title={name}
+            sandbox="allow-scripts"
+            src={PPTX_VIEWER_URL}
+            style={{ width: "100%", height: "75vh", border: 0 }}
+          />
+        </>
       );
 
     return null;

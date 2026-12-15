@@ -15,7 +15,7 @@ import {
   deleteEntry,
 } from "../../services/documentService";
 import { userHasRole } from "../../services/authToken";
-import FilePreview, { previewKind, tabType, MAX_INLINE_PREVIEW_BYTES } from "./filePreview";
+import FilePreview, { previewKind, tabType, maxPreviewBytes } from "./filePreview";
 
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -129,12 +129,13 @@ class Documents extends Component {
     return this.previewInPage(entry);
   };
 
-  // Excel, Word and text files are parsed in the browser and shown in a dialog.
+  // Excel, Word, PowerPoint and text files are parsed in the browser and shown in a dialog.
   previewInPage = async (entry) => {
     const { t } = this.props;
     const { owner, path } = this.state;
-    if (entry.size > MAX_INLINE_PREVIEW_BYTES)
-      return this.setState({ error: t("preview.tooLarge", { maxMb: MAX_INLINE_PREVIEW_BYTES / 1024 / 1024 }) });
+    const maxBytes = maxPreviewBytes(entry.name);
+    if (entry.size > maxBytes)
+      return this.setState({ error: t("preview.tooLarge", { maxMb: maxBytes / 1024 / 1024 }) });
 
     this.setState({ opening: entry.name });
     try {

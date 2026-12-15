@@ -118,8 +118,8 @@ class App extends Component {
 
   componentDidMount() {
     this.loadUser();
-    // Tokens expire after an hour - re-check periodically so the navbar and the
-    // role-gated pages stop treating an expired session as logged in.
+    // Tokens are long-lived (the backend's AppSettings:TokenLifetimeDays), but still
+    // re-check periodically so an expired session or a logout in another tab shows up.
     this.expiryTimer = setInterval(this.loadUser, 60 * 1000);
   }
 

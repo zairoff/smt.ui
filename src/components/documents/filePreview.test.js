@@ -21,13 +21,15 @@ test("picks a viewer per file type", () => {
   expect(previewKind("BOM.xlsx")).toBe("sheet");
   expect(previewKind("pick.csv")).toBe("sheet");
   expect(previewKind("work-instruction.docx")).toBe("word");
+  expect(previewKind("training.PPTX")).toBe("slides");
+  expect(previewKind("show.ppsx")).toBe("slides");
   expect(previewKind("top.gtl")).toBe("text");
   expect(previewKind("drill.drl")).toBe("text");
   // Would run script inside the app if opened in a tab - shown as text instead.
   expect(previewKind("page.html")).toBe("text");
   expect(previewKind("logo.svg")).toBe("text");
   // No browser viewer.
-  expect(previewKind("slides.pptx")).toBeNull();
+  expect(previewKind("old-slides.ppt")).toBeNull();
   expect(previewKind("board.dwg")).toBeNull();
   expect(previewKind("gerbers.zip")).toBeNull();
   expect(previewKind("README")).toBeNull();
@@ -73,4 +75,14 @@ test("renders Word files in a sandboxed frame that cannot run scripts", async ()
   expect(frame.tagName).toBe("IFRAME");
   expect(frame.getAttribute("sandbox")).toBe("allow-same-origin");
   expect(baseElement).toBeTruthy();
+});
+
+test("renders PowerPoint files in an opaque-origin frame that can't reach the app", async () => {
+  show("training.pptx", new Blob(["not really a pptx"]));
+
+  const frame = await screen.findByTitle("training.pptx");
+  expect(frame.tagName).toBe("IFRAME");
+  // allow-scripts without allow-same-origin: the viewer can't read the login token.
+  expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+  expect(frame.getAttribute("src")).toMatch(/pptx-viewer\.html$/);
 });

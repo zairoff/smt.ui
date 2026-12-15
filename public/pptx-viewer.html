@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  PowerPoint (.pptx) preview for the documents page.
+
+  Loaded in an <iframe sandbox="allow-scripts"> WITHOUT allow-same-origin, so this page
+  runs in an opaque origin: it cannot read the app's localStorage (login token), cookies
+  or DOM. That matters because pptx-preview writes slide text with innerHTML, so a
+  crafted file could inject markup/script - here it can only affect this frame.
+
+  Protocol (window.postMessage):
+    parent -> frame  { type: "pptx-render", buffer: ArrayBuffer }
+    frame  -> parent { type: "pptx-ready" }            page loaded, send the file
+                     { type: "pptx-done", slides: n }  rendered
+                     { type: "pptx-error" }            the file could not be rendered
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; background: #e9ecef; font-family: sans-serif; }
+      #slides { padding: 8px 0; }
+      /* Space slides apart so page boundaries are visible. */
+      #slides .pptx-preview-slide-wrapper { margin: 0 auto 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+    </style>
+  </head>
+  <body>
+    <div id="slides"></div>
+    <script src="vendor/pptx-preview.umd.js"></script>
+    <script>
+      (function () {
+        var parentWindow = window.parent;
+        function send(message) {
+          // Our own origin is opaque, so the parent's origin can't be named here; the
+          // messages carry no data beyond a slide count.
+          parentWindow.postMessage(message, "*");
+        }
+
+        window.addEventListener("message", function (event) {
+          if (event.source !== parentWindow) return;
+          var data = event.data || {};
+          if (data.type !== "pptx-render" || !(data.buffer instanceof ArrayBuffer)) return;
+
+          try {
+            var container = document.getElementById("slides");
+            container.innerHTML = "";
+            // Each slide is scaled to this width. No height: the wrapper then grows with
+            // the slides and the frame itself scrolls (no scroll box inside a scroll box).
+            var width = Math.max(320, Math.min(document.documentElement.clientWidth - 24, 1400));
+            var previewer = window.pptxPreview.init(container, { width: width, mode: "list" });
+            previewer
+              .preview(data.buffer)
+              .then(function () {
+                send({ type: "pptx-done", slides: previewer.slideCount });
+              })
+              .catch(function () {
+                send({ type: "pptx-error" });
+              });
+          } catch (ex) {
+            send({ type: "pptx-error" });
+          }
+        });
+
+        if (window.pptxPreview && window.pptxPreview.init) send({ type: "pptx-ready" });
+        else send({ type: "pptx-error" });
+      })();
+    </script>
+  </body>
+</html>

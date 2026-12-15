@@ -23,3 +23,6 @@ yarn-debug.log*
 yarn-error.log*
 
 images/
+
+# copied from node_modules by scripts/copy-vendor.js
+/public/vendor
