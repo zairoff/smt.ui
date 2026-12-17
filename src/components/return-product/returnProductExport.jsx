@@ -153,11 +153,22 @@ class ReturnProductExport extends Form {
         let sapCode = "";
         let fiveLetterCode = "";
 
-        const barcode = e.target.value;
+        const barcode = e.target.value.trim();
         const { selectedTransactionType, data } = this.state;
 
         if (selectedTransactionType === "") {
           toast.warning(t("errors.selectDestinationFirst"));
+          return;
+        }
+
+        // A board already on the list is not counted again. The server checks too
+        // (it also covers the other destination's list and other devices).
+        if (
+          this.usesScanList(selectedTransactionType) &&
+          this.state.scannedBoards.some((b) => b.barcode === barcode)
+        ) {
+          toast.warning(t("export.alreadyScannedWarning", { barcode }));
+          this.setState({ fields: { export: "" } });
           return;
         }
 
@@ -200,14 +211,23 @@ class ReturnProductExport extends Form {
         if (this.usesScanList(selectedTransactionType)) {
           const missing = model === "" || model === undefined || model === null;
 
-          const { data: scan } = await addReturnedProductScan({
-            barcode,
-            modelId: missing ? null : model.id,
-            sapCode: missing ? sapCode : model.sapCode,
-            serialCode: fiveLetterCode,
-            count: parseInt(count) || 0,
-            transactionType: parseInt(selectedTransactionType),
-          });
+          let scan;
+          try {
+            ({ data: scan } = await addReturnedProductScan({
+              barcode,
+              modelId: missing ? null : model.id,
+              sapCode: missing ? sapCode : model.sapCode,
+              serialCode: fiveLetterCode,
+              count: parseInt(count) || 0,
+              transactionType: parseInt(selectedTransactionType),
+            }));
+          } catch (ex) {
+            if (ex.response?.status !== 409) throw ex;
+            // Already on a scan list (maybe from another device): don't count it again.
+            toast.warning(t("export.alreadyScannedWarning", { barcode }));
+            this.setState({ fields: { export: "" } });
+            return;
+          }
 
           this.scanListVersion++;
           this.setState((prevState) => ({

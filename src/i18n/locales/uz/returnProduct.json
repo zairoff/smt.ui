@@ -37,6 +37,7 @@
     "exportSuccess": "Platalar ombordan chiqarildi va Excel fayli tayyorlandi",
     "partialFailureWarning": "{{count}} ta plata ombordan chiqarilmadi",
     "alreadyExportedWarning": "Bu platalar boshqa qurilmadan allaqachon chiqarilgan",
+    "alreadyScannedWarning": "{{barcode}} allaqachon skanerlangan - qayta hisoblanmaydi",
     "excel": {
       "title": "SMT Remontdan TV zavodga",
       "subtitle": "ARTEL TV platalar",

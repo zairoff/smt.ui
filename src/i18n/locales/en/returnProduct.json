@@ -37,6 +37,7 @@
     "exportSuccess": "Boards were deducted from the store and the Excel file was generated",
     "partialFailureWarning": "{{count}} board(s) could not be deducted from the store",
     "alreadyExportedWarning": "These boards were already exported from another device",
+    "alreadyScannedWarning": "{{barcode}} is already scanned - not counted again",
     "excel": {
       "title": "SMT Remontdan TV zavodga",
       "subtitle": "ARTEL TV platalar",
