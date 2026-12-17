@@ -51,7 +51,8 @@
       "footerCode": "BO3BPAT",
       "sheetName": "Boards",
       "esdText": "ATTENTION\nESD PROTECTED AREA\nOBSERVE PRECAUTIONS FOR HANDLING ELECTROSTATIC DISCHARGE SENSITIVE DEVICES",
-      "fragileText": "FRAGILE\nDO NOT DROP"
+      "fragileText": "FRAGILE\nDO NOT DROP",
+      "importantNote": "Muhim: TV asosiy platadagi partiya nomeriga qarab, ekranni tanlang. \nAks holda tasvir bilan bog`liq nuqsonlar yuzaga keladi."
     }
   },
   "import": {

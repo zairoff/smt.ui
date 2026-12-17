@@ -3,6 +3,25 @@ import { format } from "date-fns";
 
 const THIN = { style: "thin", color: { argb: "FF000000" } };
 const BORDER_ALL = { top: THIN, left: THIN, bottom: THIN, right: THIN };
+const MEDIUM = { style: "medium", color: { argb: "FF000000" } };
+
+// Merges a block whose cells share font/alignment, with a medium border on the left,
+// right and bottom (the row above already draws its top line, as in the paper form). Each
+// cell gets its own style object and the merge keeps them: a plain mergeCells makes
+// every cell share the top-left cell's style, so the outline sides would collapse.
+function mergeOutlined(ws, r1, c1, r2, c2, { font, alignment }) {
+  for (let r = r1; r <= r2; r++) {
+    for (let c = c1; c <= c2; c++) {
+      const border = {};
+      if (r === r2) border.bottom = MEDIUM;
+      if (c === c1) border.left = MEDIUM;
+      if (c === c2) border.right = MEDIUM;
+      ws.getCell(r, c).style = { font: { ...font }, alignment: { ...alignment }, border: { ...border } };
+    }
+  }
+  ws.mergeCellsWithoutStyle(r1, c1, r2, c2);
+  return ws.getCell(r1, c1);
+}
 
 function borderRange(ws, r1, c1, r2, c2, border = BORDER_ALL) {
   for (let r = r1; r <= r2; r++) {
@@ -86,7 +105,9 @@ export async function exportScannedBoardsToExcel(scannedBoards, destinationLabel
     r++;
   });
   const lastDataRow = r - 1;
-  borderRange(ws, headerRow, 1, Math.max(lastDataRow, headerRow), 4);
+  // Header row: the four titled columns; data rows also box the unit ("dona") column.
+  borderRange(ws, headerRow, 1, headerRow, 4);
+  if (lastDataRow > headerRow) borderRange(ws, headerRow + 1, 1, lastDataRow, 5);
 
   r++;
 
@@ -107,7 +128,6 @@ export async function exportScannedBoardsToExcel(scannedBoards, destinationLabel
   esdCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFF00" } };
   esdCell.font = { bold: true, size: 9, color: { argb: "FF000000" } };
   esdCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-  borderRange(ws, stampRow, 1, stampRow, 2);
 
   const codeCell = ws.getCell(stampRow, 3);
   codeCell.value = `${ex("footerCode")}\n${format(new Date(), "M/d/yyyy")}`;
@@ -120,7 +140,17 @@ export async function exportScannedBoardsToExcel(scannedBoards, destinationLabel
   fragileCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFF0000" } };
   fragileCell.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
   fragileCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-  borderRange(ws, stampRow, 4, stampRow, 5);
+  borderRange(ws, stampRow, 1, stampRow, 5);
+  r++;
+
+  // Two-row note for the TV assembly line, boxed with a medium outline.
+  const noteRow = r;
+  const noteCell = mergeOutlined(ws, noteRow, 1, noteRow + 1, 5, {
+    font: { size: 11, name: "Calibri" },
+    alignment: { horizontal: "center", vertical: "middle", wrapText: true },
+  });
+  noteCell.value = ex("importantNote");
+  ws.getRow(noteRow + 1).height = 15.75;
 
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
